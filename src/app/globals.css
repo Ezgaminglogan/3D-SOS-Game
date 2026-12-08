@@ -1,0 +1,98 @@
+﻿@import "tailwindcss";
+
+:root,
+:root[data-theme="light"] {
+  --paper: #f4f1ea;
+  --surface: #ffffff;
+  --ink: #111111;
+  --edge: #111111;
+  --shadow: #111111;
+  --p1: #2563eb;
+  --p2: #ef4444;
+  --accent: #facc15;
+  --on-accent: #111111;
+  --on-p: #ffffff;
+  --grid: rgb(17 17 17 / 0.07);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #0d0d0d;
+  --surface: #161616;
+  --ink: #ffffff;
+  --edge: #ffffff;
+  --shadow: #facc15;
+  --p1: #00f0ff;
+  --p2: #ff2a85;
+  --accent: #facc15;
+  --on-accent: #111111;
+  --on-p: #0d0d0d;
+  --grid: rgb(255 255 255 / 0.06);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-edge: var(--edge);
+  --color-p1: var(--p1);
+  --color-p2: var(--p2);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-on-p: var(--on-p);
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+/* Hard neo-brutalist surface: 3px border, 0-2px radius, hard offset shadow, no blur. */
+@utility brutal {
+  border: 3px solid var(--edge);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+/* Physical press: the button sinks into its shadow. */
+@utility press {
+  cursor: pointer;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+  &:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press {
+    transition: none;
+  }
+}
