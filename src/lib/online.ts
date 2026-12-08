@@ -4,6 +4,7 @@ import type { GameState, Letter, Move, PlayerIdx } from "./types.ts";
 
 /** No 0/1/I/O so codes read back unambiguously over chat. 32 symbols × 8 chars = 40 random bits. */
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const CHAT_MAX = 200;
 const CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
 
 export function makeRoomCode(bytes: Uint8Array = crypto.getRandomValues(new Uint8Array(8))): string {
@@ -20,6 +21,7 @@ export type Msg =
   | { t: "start"; rows: number; cols: number; first: PlayerIdx; names: [string, string] }
   | { t: "move"; index: number; letter: Letter }
   | { t: "rematch" }
+  | { t: "chat"; text: string }
   /** Heartbeat: a closed tab or dead phone sends no goodbye, so silence means the friend is gone. */
   | { t: "ping" };
 
@@ -40,6 +42,12 @@ export function parseMessage(raw: unknown): Msg | null {
     case "rematch":
     case "ping":
       return { t: m.t };
+    case "chat": {
+      if (typeof m.text !== "string" || m.text.length > 1000) return null;
+      // Array.from keeps emoji whole when cutting to 200 characters.
+      const text = Array.from(m.text.replace(/[\x00-\x1F\x7F\u200B-\u200D\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").trim()).slice(0, CHAT_MAX).join("");
+      return text ? { t: "chat", text } : null;
+    }
     case "start": {
       const n = m.names;
       if (!size(m.rows) || !size(m.cols) || (m.first !== 0 && m.first !== 1)) return null;

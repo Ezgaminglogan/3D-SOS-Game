@@ -62,3 +62,18 @@ test("RateLimiter allows a burst then refills over time", () => {
   assert.equal(rl.allow(1000), true);
   assert.equal(rl.allow(1000), false);
 });
+
+test("chat messages are trimmed, stripped of control characters and capped at 200 chars", () => {
+  assert.deepEqual(parseMessage({ t: "chat", text: "  hi <b>there</b>\u0007 " }), { t: "chat", text: "hi <b>there</b>" });
+  assert.equal((parseMessage({ t: "chat", text: "a".repeat(300) }) as { text: string }).text.length, 200);
+});
+
+test("chat rejects empty, non-string and huge messages", () => {
+  for (const bad of [{ t: "chat", text: "   " }, { t: "chat", text: 5 }, { t: "chat" }, { t: "chat", text: "a".repeat(1001) }]) {
+    assert.equal(parseMessage(bad), null, JSON.stringify(bad));
+  }
+});
+
+test("chat strips invisible direction and zero-width characters", () => {
+  assert.deepEqual(parseMessage({ t: "chat", text: "a‮b​c﻿" }), { t: "chat", text: "abc" });
+});

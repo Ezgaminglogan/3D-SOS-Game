@@ -23,6 +23,7 @@ First-time visitors see an animated tutorial; it is always one click away from t
 1. Open setup, choose **Online friend**, type your name and press **Create invite link**.
 2. Send the link (or the 8-letter code) to your friend in any chat app.
 3. They open it, type their name and press **Join game**. The board appears for both of you, and you take turns from your own devices.
+4. Tap the speech-bubble button in the bottom dock to chat while you play. New messages pop up above the dock even when the chat is closed.
 
 Your browsers connect directly to each other (WebRTC). The free public [PeerJS](https://peerjs.com) server only introduces them, and no account is needed. As with any direct connection, the two players' browsers can see each other's IP address, so only share links with people you know.
 
@@ -38,6 +39,8 @@ Your browsers connect directly to each other (WebRTC). The free public [PeerJS](
 ## Tech
 
 Next.js (App Router, TypeScript) · React Three Fiber + drei · PeerJS (WebRTC) · GSAP · Tailwind CSS · Hugeicons · pnpm
+
+Works on iPhone with iOS 15.4 or newer.
 
 ## Develop
 

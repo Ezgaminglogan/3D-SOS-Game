@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChatPanel, type ChatLine } from "@/components/ui/ChatPanel";
 import { GameOverModal } from "@/components/ui/GameOverModal";
 import { HowToPlayModal } from "@/components/ui/HowToPlayModal";
 import { LetterSelector } from "@/components/ui/LetterSelector";
@@ -15,15 +16,29 @@ import { usePlayerStorage } from "@/hooks/usePlayerStorage";
 import { useSosGame } from "@/hooks/useSosGame";
 import { useSoundFx } from "@/hooks/useSoundFx";
 import { THEME_COLORS } from "@/lib/boardSkins";
-import { isRoomCode, type Msg } from "@/lib/online";
+import { isRoomCode, parseMessage, RateLimiter, type Msg } from "@/lib/online";
 import { readStore, sanitizeName, writeStore } from "@/lib/storage";
 import { winner } from "@/lib/sosEngine";
 import type { GameConfig, Letter, PlayerIdx, SkinId } from "@/lib/types";
 
-const GameScene = dynamic(() => import("@/components/game/GameScene"), {
-  ssr: false,
-  loading: () => <div className="grid h-full place-items-center font-display uppercase">Loading board…</div>,
-});
+/** If the 3D chunk never arrives (old browser, bad connection), say what to do instead of spinning forever. */
+function BoardLoading() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 15000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="grid h-full place-items-center p-6 text-center">
+      <div>
+        <p className="font-display uppercase">Loading board…</p>
+        {slow && <p className="mt-2 max-w-xs text-sm">Taking too long? Reload the page. On iPhone, update to iOS 15.4 or newer.</p>}
+      </div>
+    </div>
+  );
+}
+
+const GameScene = dynamic(() => import("@/components/game/GameScene"), { ssr: false, loading: BoardLoading });
 
 const DEFAULT_CONFIG: GameConfig = { rows: 5, cols: 5, mode: "cpu", difficulty: "hard", names: ["Player 1", cpuName("hard")], first: 0 };
 
@@ -40,9 +55,32 @@ export default function Home() {
   /** Guest has received the host's board settings. */
   const [guestReady, setGuestReady] = useState(false);
 
+  const [chat, setChat] = useState<ChatLine[]>([]);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const [toast, setToast] = useState<ChatLine | null>(null);
+  const chatId = useRef(0);
+  // Our own send limit stays well under the friend's flood limit, so chatting never drops the game.
+  const chatLimit = useRef(new RateLimiter(5, 1));
+  const addChat = (from: PlayerIdx, text: string) => {
+    const line = { id: ++chatId.current, from, text };
+    setChat((c) => [...c.slice(-49), line]);
+    return line;
+  };
+  const resetChat = () => { setChat([]); setUnread(0); setToast(null); setChatOpen(false); };
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
   const room = useOnlineRoom((m: Msg) => {
     if (!online) return;
-    if (m.t === "move") remote(m);
+    if (m.t === "chat") {
+      const line = addChat((1 - me) as PlayerIdx, m.text);
+      play("ui-click");
+      if (!chatOpen) { setUnread((n) => n + 1); setToast(line); }
+    } else if (m.t === "move") remote(m);
     else if (m.t === "hello" && me === 0) {
       const c: GameConfig = { ...config, names: [config.names[0], m.name] };
       setConfig(c);
@@ -139,6 +177,7 @@ export default function Home() {
     click();
     setSetupOpen(false);
     if (c.mode === "online") {
+      resetChat();
       const hc: GameConfig = { ...c, me: 0 };
       setConfig(hc);
       newGame(hc);
@@ -154,12 +193,14 @@ export default function Home() {
     setAskJoin(null);
     setSetupOpen(false);
     setGuestReady(false);
+    resetChat();
     setConfig((c) => ({ ...c, mode: "online", me: 1, names: [c.names[0], n] }));
     window.history.replaceState(null, "", "/"); // drop ?join= so the link isn't reused on refresh
     room.join(code, n);
   };
   const leaveOnline = () => {
     room.leave();
+    resetChat();
     setAskJoin(null);
     setGuestReady(false);
     window.history.replaceState(null, "", "/");
@@ -228,7 +269,28 @@ export default function Home() {
         onRestart={() => { if (online) rematch(); else { click(); newGame(config); } }}
         onSetup={openSetup}
         disabled={!humanTurn}
+        onChat={online && connected ? () => { click(); setChatOpen((o) => !o); setUnread(0); setToast(null); } : undefined}
+        unread={unread}
       />
+      {online && connected && (
+        <ChatPanel
+          open={chatOpen}
+          lines={chat}
+          me={me}
+          names={config.names}
+          toast={toast}
+          onOpen={() => { setChatOpen(true); setUnread(0); setToast(null); }}
+          onClose={() => setChatOpen(false)}
+          onSend={(raw) => {
+            const m = parseMessage({ t: "chat", text: raw });
+            if (!m || m.t !== "chat") return true; // nothing sendable: just clear the box
+            if (!chatLimit.current.allow()) return false;
+            send(m);
+            addChat(me, m.text);
+            return true;
+          }}
+        />
+      )}
 
       <SetupModal
         key={setupKey}
