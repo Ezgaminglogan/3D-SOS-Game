@@ -18,9 +18,17 @@ The classic Philippine pen-and-paper grid game **SOS**, rebuilt as a chunky neo-
 
 First-time visitors see an animated tutorial; it is always one click away from the setup screen and the rules drawer.
 
+### Play online with a friend
+
+1. Open setup, choose **Online friend**, type your name and press **Create invite link**.
+2. Send the link (or the 8-letter code) to your friend in any chat app.
+3. They open it, type their name and press **Join game**. The board appears for both of you, and you take turns from your own devices.
+
+Your browsers connect directly to each other (WebRTC). The free public [PeerJS](https://peerjs.com) server only introduces them, and no account is needed. As with any direct connection, the two players' browsers can see each other's IP address, so only share links with people you know.
+
 ## Features
 
-- Local pass-and-play, or play against a CPU bot (Easy, or Hard: iterative-deepening alpha-beta search that chains bonus combos and avoids handing you free points)
+- Online play with a friend through an invite link, local pass-and-play, or play against a CPU bot (Easy, or Hard: iterative-deepening alpha-beta search that chains bonus combos and avoids handing you free points)
 - Any grid from 3×3 to 10×10, with the camera re-framing automatically
 - Light ("School Notebook Arcade") and dark ("Cyber Brutalist Grid") themes
 - Four 3D board skins: Graph Paper Classic, Jeepney Chrome, Cyber Hazard Concrete, Game Boy Olive
@@ -29,7 +37,7 @@ First-time visitors see an animated tutorial; it is always one click away from t
 
 ## Tech
 
-Next.js (App Router, TypeScript) · React Three Fiber + drei · GSAP · Tailwind CSS · Hugeicons · pnpm
+Next.js (App Router, TypeScript) · React Three Fiber + drei · PeerJS (WebRTC) · GSAP · Tailwind CSS · Hugeicons · pnpm
 
 ## Develop
 

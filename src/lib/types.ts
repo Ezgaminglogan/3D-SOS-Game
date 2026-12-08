@@ -1,6 +1,6 @@
 export type Letter = "S" | "O";
 export type PlayerIdx = 0 | 1;
-export type Mode = "pvp" | "cpu";
+export type Mode = "pvp" | "cpu" | "online";
 export type Difficulty = "easy" | "hard";
 export type Theme = "light" | "dark";
 export type SkinId = "graph" | "jeepney" | "hazard" | "gameboy";
@@ -38,6 +38,8 @@ export interface GameConfig {
   difficulty: Difficulty;
   names: [string, string];
   first: PlayerIdx;
+  /** Online only: which seat this browser plays (host 0, guest 1). */
+  me?: PlayerIdx;
 }
 
 export interface PlayerProfile {

@@ -14,6 +14,8 @@ interface Props {
   rows: number;
   cols: number;
   thinking: boolean;
+  /** Replaces "CPU thinking…" (online: whose turn it is). */
+  thinkingLabel?: string;
   /** Increments on each bonus turn to replay the stamp. */
   bonusKey: number;
   skin: SkinId;
@@ -88,7 +90,7 @@ export function ScoreboardHud(p: Props) {
       <div className="relative flex h-12 justify-center short:h-10" aria-live="polite">
         {p.thinking && (
           <div ref={thinkRef} className="brutal flex items-center gap-2 px-3 py-1.5 text-xs font-bold uppercase">
-            <HugeiconsIcon icon={CpuIcon} size={18} className="animate-pulse" /> CPU thinking…
+            {p.thinkingLabel ?? <><HugeiconsIcon icon={CpuIcon} size={18} className="animate-pulse" /> CPU thinking…</>}
           </div>
         )}
         <div

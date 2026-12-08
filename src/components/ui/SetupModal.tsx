@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, MinusSignIcon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 import { BOARD_SKINS, SKIN_IDS } from "@/lib/boardSkins";
+import { isRoomCode } from "@/lib/online";
 import { clampSize, MAX_SIZE, MIN_SIZE } from "@/lib/sosEngine";
 import { sanitizeName } from "@/lib/storage";
 import type { Difficulty, GameConfig, Mode, PlayerProfile, SkinId } from "@/lib/types";
@@ -21,6 +22,8 @@ interface Props {
   onStart: (c: GameConfig) => void;
   onClose: () => void;
   onHowTo: () => void;
+  /** Online: join a friend's game by code. */
+  onJoin: (code: string, name: string) => void;
   click: () => void;
 }
 
@@ -42,8 +45,11 @@ function Stepper({ label, value, onChange, click }: { label: string; value: numb
   );
 }
 
-export function SetupModal({ open, initial, profiles, skin, onSkin, onStart, onClose, onHowTo, click }: Props) {
+export function SetupModal({ open, initial, profiles, skin, onSkin, onStart, onClose, onHowTo, onJoin, click }: Props) {
   const [c, setC] = useState<GameConfig>(initial);
+  const [joinCode, setJoinCode] = useState("");
+  const online = c.mode === "online";
+  const codeOk = isRoomCode(joinCode);
   const set = (patch: Partial<GameConfig>) => { click(); setC((p) => ({ ...p, ...patch })); };
   const saved = profiles.filter((p) => !isCpuName(p.name)).slice(0, 8);
 
@@ -53,7 +59,7 @@ export function SetupModal({ open, initial, profiles, skin, onSkin, onStart, onC
     return (
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id} className={`text-xs font-bold uppercase ${i === 0 ? "text-p1" : "text-p2"}`}>
-          {i === 0 ? "Player 1" : isCpu ? "CPU Bot" : "Player 2"}
+          {i === 0 ? (online ? "Your name" : "Player 1") : isCpu ? "CPU Bot" : "Player 2"}
         </label>
         <input
           id={id}
@@ -87,7 +93,7 @@ export function SetupModal({ open, initial, profiles, skin, onSkin, onStart, onC
 
   const start = () => {
     const n1 = sanitizeName(c.names[0], "Player 1");
-    const n2 = c.mode === "cpu" ? cpuName(c.difficulty) : sanitizeName(c.names[1], "Player 2");
+    const n2 = c.mode === "cpu" ? cpuName(c.difficulty) : online ? "Friend" : sanitizeName(c.names[1], "Player 2");
     onStart({ ...c, rows: clampSize(c.rows), cols: clampSize(c.cols), names: [n1, n2] });
   };
 
@@ -97,9 +103,9 @@ export function SetupModal({ open, initial, profiles, skin, onSkin, onStart, onC
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-xs font-bold uppercase">Mode</legend>
           <div className="flex flex-wrap gap-2">
-            {(["pvp", "cpu"] as Mode[]).map((m) => (
+            {(["pvp", "cpu", "online"] as Mode[]).map((m) => (
               <button key={m} type="button" aria-pressed={c.mode === m} className={chip(c.mode === m)} onClick={() => set({ mode: m })}>
-                {m === "pvp" ? "P1 vs P2" : "P1 vs CPU"}
+                {m === "pvp" ? "P1 vs P2" : m === "cpu" ? "P1 vs CPU" : "Online friend"}
               </button>
             ))}
             {c.mode === "cpu" && (["easy", "hard"] as Difficulty[]).map((d) => (
@@ -110,7 +116,12 @@ export function SetupModal({ open, initial, profiles, skin, onSkin, onStart, onC
           </div>
         </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2">{nameField(0)}{nameField(1)}</div>
+        <div className="grid gap-4 sm:grid-cols-2">{nameField(0)}{!online && nameField(1)}</div>
+        {online && (
+          <p className="-mt-2 text-sm">
+            Create a link and send it to your friend in any chat app. When they open it, you play on the same board from your own devices.
+          </p>
+        )}
 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 text-xs font-bold uppercase">Grid size</legend>
@@ -142,8 +153,30 @@ export function SetupModal({ open, initial, profiles, skin, onSkin, onStart, onC
         </fieldset>
 
         <button type="submit" autoFocus className="brutal press !bg-p1 py-3 font-display text-lg uppercase !text-on-p">
-          Start Game
+          {online ? "Create invite link" : "Start Game"}
         </button>
+        {online && (
+          <div className="flex flex-col gap-1.5 border-t-2 border-dashed border-edge pt-4">
+            <label htmlFor="join-code" className="text-xs font-bold uppercase">Got a code from a friend?</label>
+            <div className="flex gap-2">
+              <input
+                id="join-code"
+                className="brutal min-w-0 flex-1 px-3 py-2 font-mono font-bold uppercase tracking-widest"
+                placeholder="ABCD2345"
+                maxLength={8}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+              />
+              <button type="button" disabled={!codeOk} className="brutal press px-4 font-display uppercase disabled:opacity-50"
+                onClick={() => { click(); onJoin(joinCode, sanitizeName(c.names[0], "Player 2")); }}>
+                Join
+              </button>
+            </div>
+          </div>
+        )}
         <button type="button" onClick={onHowTo} className="-mt-2 self-center text-sm font-bold underline underline-offset-4 press">
           New to SOS? See how to play
         </button>

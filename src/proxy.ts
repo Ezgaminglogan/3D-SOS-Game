@@ -10,7 +10,8 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self' blob: data:",
+    // 0.peerjs.com only introduces the two browsers for online play; moves then go browser to browser (WebRTC).
+    "connect-src 'self' blob: data: https://0.peerjs.com wss://0.peerjs.com",
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "object-src 'none'",
