@@ -2,6 +2,7 @@
 import gsap from "gsap";
 import { useLayoutEffect, useRef } from "react";
 import { BrutalDialog } from "./BrutalDialog";
+import { DevCredit } from "./DevCredit";
 
 interface Props {
   open: boolean;
@@ -115,6 +116,7 @@ export function HowToPlayModal({ open, onClose }: Props) {
           Set up a game
         </button>
       </form>
+      <DevCredit className="mt-4 text-center" />
     </BrutalDialog>
   );
 }

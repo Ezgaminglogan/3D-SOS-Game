@@ -49,3 +49,7 @@ pnpm assets
 ```
 
 This runs `scripts/blender/generate_models.py` (→ `public/models/*.glb`) and `scripts/blender/generate_sfx.py` (→ `public/sfx/*.wav`) headlessly.
+
+## Credits
+
+Made by **Logan M. Panucat** · [GitHub](https://github.com/Ezgaminglogan) · [Portfolio](https://portfolio-665c.vercel.app/)

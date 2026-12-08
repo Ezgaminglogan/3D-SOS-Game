@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- hard offset shadow -->
+  <rect x="7" y="7" width="55" height="55" fill="#111111"/>
+  <!-- yellow tile -->
+  <rect x="2.5" y="2.5" width="54" height="54" fill="#FACC15" stroke="#111111" stroke-width="5"/>
+  <!-- block "S": same 5x5 pattern as the 3D letter-s.glb -->
+  <g fill="#111111">
+    <rect x="10" y="10" width="39" height="8"/>
+    <rect x="10" y="18" width="8" height="8"/>
+    <rect x="10" y="25.5" width="39" height="8"/>
+    <rect x="41" y="33" width="8" height="8"/>
+    <rect x="10" y="41" width="39" height="8"/>
+  </g>
+  <!-- strike beam -->
+  <rect x="-2" y="26" width="63" height="7" fill="#2563EB" stroke="#111111" stroke-width="2.5" transform="rotate(45 29.5 29.5)"/>
+</svg>

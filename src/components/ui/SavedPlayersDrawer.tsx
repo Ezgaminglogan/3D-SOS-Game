@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { PlayerProfile } from "@/lib/types";
 import { BrutalDialog } from "./BrutalDialog";
+import { DevCredit } from "./DevCredit";
 
 interface Props {
   open: boolean;
@@ -68,6 +69,7 @@ export function SavedPlayersDrawer({ open, profiles, onRemove, onHowTo, onClose 
       <form method="dialog" className="mt-6">
         <button className="brutal press w-full py-2 font-display uppercase">Close</button>
       </form>
+      <DevCredit className="mt-4 text-center" />
     </BrutalDialog>
   );
 }
