@@ -1,4 +1,7 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
+
+/* Phones held sideways: too short for a top bar + bottom dock, so the HUD moves to side columns. */
+@custom-variant short (@media (max-height: 520px) and (orientation: landscape));
 
 :root,
 :root[data-theme="light"] {
@@ -53,6 +56,7 @@ body {
   background-size: 28px 28px;
   color: var(--ink);
   font-family: var(--font-mono);
+  touch-action: manipulation; /* no double-tap zoom while tapping tiles */
 }
 
 /* Hard neo-brutalist surface: 3px border, 0-2px radius, hard offset shadow, no blur. */

@@ -133,7 +133,7 @@ export default function Home() {
         onOpenDrawer={() => { click(); setDrawerOpen(true); }}
       />
 
-      <div className="absolute inset-0 pt-36 pb-28 sm:pt-40 sm:pb-32">
+      <div className="absolute inset-0 pt-[calc(9rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] sm:pt-40 sm:pb-32 short:py-2 short:pl-[calc(14rem+env(safe-area-inset-left))] short:pr-[calc(5.5rem+env(safe-area-inset-right))]">
         <GameScene
           state={state}
           skin={skin}

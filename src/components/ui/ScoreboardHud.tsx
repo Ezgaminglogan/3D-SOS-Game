@@ -33,12 +33,14 @@ function PlayerCard({ idx, name, score, active }: { idx: PlayerIdx; name: string
   const color = idx === 0 ? "bg-p1 text-on-p" : "bg-p2 text-on-p";
   return (
     <div
-      className={`brutal flex min-w-0 items-center gap-3 px-3 py-2 transition-transform ${active ? `${color} -translate-y-0.5` : ""}`}
+      className={`brutal flex min-w-0 items-center gap-3 px-3 py-2 transition-transform max-sm:flex-col max-sm:items-stretch max-sm:gap-0 max-sm:px-2 max-sm:py-1 ${active ? `${color} -translate-y-0.5` : ""}`}
       aria-current={active ? "true" : undefined}
     >
-      <span className={`size-3 shrink-0 border-2 border-edge ${idx === 0 ? "bg-p1" : "bg-p2"}`} aria-hidden />
-      <span className="min-w-0 flex-1 truncate text-xs font-bold uppercase sm:text-sm">{name}</span>
-      <span ref={scoreRef} className="inline-block font-display text-2xl tabular-nums sm:text-3xl" aria-label={`${name} score`}>
+      <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className={`size-3 shrink-0 border-2 border-edge ${idx === 0 ? "bg-p1" : "bg-p2"}`} aria-hidden />
+        <span className="min-w-0 truncate text-[11px] font-bold uppercase sm:text-sm">{name}</span>
+      </span>
+      <span ref={scoreRef} className="inline-block font-display text-2xl tabular-nums max-sm:self-end max-sm:text-xl sm:text-3xl" aria-label={`${name} score`}>
         {score}
       </span>
     </div>
@@ -52,11 +54,11 @@ export function ScoreboardHud(p: Props) {
   useEffect(() => { if (p.thinking) popIn(thinkRef.current); }, [p.thinking]);
 
   const nextSkin = SKIN_IDS[(SKIN_IDS.indexOf(p.skin) + 1) % SKIN_IDS.length];
-  const icon = "brutal press grid size-11 place-items-center";
+  const icon = "brutal press grid size-11 place-items-center short:size-10";
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 p-3 sm:p-4">
-      <div className="pointer-events-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-4 short:inset-x-auto short:bottom-0 short:left-0 short:w-[calc(13.5rem+env(safe-area-inset-left))] short:justify-center short:p-2 short:pl-[max(0.5rem,env(safe-area-inset-left))]">
+      <div className="pointer-events-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 short:grid-cols-1 short:gap-2">
         <PlayerCard idx={0} name={p.names[0]} score={p.scores[0]} active={!p.over && p.turn === 0} />
         <div className="brutal px-2 py-1 text-center font-display text-sm sm:text-base" aria-label={`Grid ${p.rows} by ${p.cols}`}>
           {p.rows}×{p.cols}
@@ -65,13 +67,13 @@ export function ScoreboardHud(p: Props) {
       </div>
 
       <div className="pointer-events-auto flex items-center justify-between gap-2">
-        <h1 className="brutal !bg-accent px-3 py-1 font-display text-lg uppercase !text-on-accent">S·O·S</h1>
-        <div className="flex gap-2">
+        <h1 className="brutal !bg-accent px-3 py-1 font-display text-lg uppercase !text-on-accent short:hidden">S·O·S</h1>
+        <div className="flex gap-2 short:w-full short:justify-between">
           <button type="button" className={`${icon} !w-auto gap-2 px-3 text-xs font-bold uppercase`} onClick={() => p.onSkin(nextSkin)}
             aria-label={`Board skin: ${BOARD_SKINS[p.skin].label}. Switch to ${BOARD_SKINS[nextSkin].label}`}>
             <span className="flex items-center gap-2">
               <HugeiconsIcon icon={PaintBoardIcon} size={20} />
-              <span className="hidden md:inline">{BOARD_SKINS[p.skin].label}</span>
+              <span className="hidden md:inline short:hidden">{BOARD_SKINS[p.skin].label}</span>
             </span>
           </button>
           <button type="button" className={icon} onClick={p.onToggleTheme} aria-label={`Switch to ${p.theme === "light" ? "dark" : "light"} theme`}>
@@ -83,7 +85,7 @@ export function ScoreboardHud(p: Props) {
         </div>
       </div>
 
-      <div className="relative flex h-12 justify-center" aria-live="polite">
+      <div className="relative flex h-12 justify-center short:h-10" aria-live="polite">
         {p.thinking && (
           <div ref={thinkRef} className="brutal flex items-center gap-2 px-3 py-1.5 text-xs font-bold uppercase">
             <HugeiconsIcon icon={CpuIcon} size={18} className="animate-pulse" /> CPU thinking…

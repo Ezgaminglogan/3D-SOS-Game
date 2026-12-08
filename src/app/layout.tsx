@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "3D-SOS Game",
   description: "The classic Philippine pen-and-paper grid game SOS, in chunky 3D.",
 };
-export const viewport: Viewport = { themeColor: "#111111" };
+export const viewport: Viewport = { themeColor: "#111111", viewportFit: "cover" };
 
 // Applies the saved theme before first paint (avoids a light flash for dark-mode players).
 const themeBoot = `try{var t=JSON.parse(localStorage.getItem("sos.theme"));document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`;

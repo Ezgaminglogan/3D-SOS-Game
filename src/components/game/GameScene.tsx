@@ -36,7 +36,7 @@ export default function GameScene(props: Props) {
       </Environment>
       <Suspense fallback={null}>
         {/* Re-fit the camera whenever the grid dimensions change; observe re-fits on resize. */}
-        <Bounds key={`${rows}x${cols}`} fit clip observe margin={1.15} maxDuration={0.6}>
+        <Bounds key={`${rows}x${cols}`} fit clip observe margin={1.04} maxDuration={0.6}>
           <SosBoard3D {...props} />
         </Bounds>
       </Suspense>
