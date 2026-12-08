@@ -32,9 +32,13 @@ export function BrutalDialog({ open, onClose, title, closedBy = "closerequest", 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
+    // `close` alone is not enough: some Chrome builds (seen on 156) never fire it, while `toggle` always does.
+    // onClose handlers only set state to closed, so running on both is harmless.
     const handleClose = () => onCloseRef.current();
+    const handleToggle = (e: Event) => { if ((e as ToggleEvent).newState === "closed") onCloseRef.current(); };
     const handleCancel = (e: Event) => { if (closedBy === "none") e.preventDefault(); };
     d.addEventListener("close", handleClose);
+    d.addEventListener("toggle", handleToggle);
     d.addEventListener("cancel", handleCancel);
     // Light-dismiss fallback where <dialog closedby> is unsupported (Safari).
     let outsideDown = false;
@@ -51,6 +55,7 @@ export function BrutalDialog({ open, onClose, title, closedBy = "closerequest", 
     }
     return () => {
       d.removeEventListener("close", handleClose);
+      d.removeEventListener("toggle", handleToggle);
       d.removeEventListener("cancel", handleCancel);
       d.removeEventListener("pointerdown", down);
       d.removeEventListener("pointerup", up);
